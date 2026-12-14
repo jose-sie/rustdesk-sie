@@ -58,6 +58,40 @@ pub fn core_main() -> Option<CoreMainAction> {
     }
     #[cfg(not(all(target_os = "linux", feature = "drm")))]
     crate::load_custom_client();
+    #[cfg(not(all(target_os = "linux", feature = "drm")))]
+crate::load_custom_client();
+
+// SIE Informatica - Default server configuration
+#[cfg(target_os = "windows")]
+{
+    let mut settings = config::DEFAULT_SETTINGS.write().unwrap();
+
+    settings.insert(
+        "custom-rendezvous-server".into(),
+        "sieinformatica.synology.me:22116".into(),
+    );
+
+    settings.insert(
+        "relay-server".into(),
+        "sieinformatica.synology.me:22117".into(),
+    );
+
+    settings.insert(
+        "key".into(),
+        "vdZ+57eYBtJLsFoEn8vuej7TbA4u2Mt7CE+IvNPtmHw=".into(),
+    );
+
+    settings.insert(
+        "api-server".into(),
+        String::new(),
+    );
+}
+
+#[cfg(windows)]
+if !crate::platform::windows::bootstrap() {
+    // return None to terminate the process
+    return None;
+}
     #[cfg(windows)]
     if !crate::platform::windows::bootstrap() {
         // return None to terminate the process
